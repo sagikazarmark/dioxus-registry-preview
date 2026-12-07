@@ -84,22 +84,26 @@ See [compatibility](docs/compatibility.md), [browser helpers](docs/browser-helpe
 
 ## Development
 
-```shell
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test --workspace --all-targets --locked
-cargo test --package dioxus-registry-preview --all-targets --locked
-```
-
-The workspace run exercises the facade with `syntax-highlighting` because the fixture enables it; the facade-only run covers the default, feature-off path. The browser acceptance test additionally requires the Dioxus CLI, `wasm32-unknown-unknown`, a C compiler that targets it (see `devenv.nix`), npm, and Playwright's Chromium:
+The [devenv](https://devenv.sh) shell provides the toolchain: Rust with the `wasm32-unknown-unknown` target, a C compiler that targets it, the Dioxus CLI at the version `Cargo.lock` pins, `just`, and the cargo tools the checks use. Every CI job runs a `just` recipe in that shell, so the same commands work locally:
 
 ```shell
-npm ci
-npm ci --prefix tests/browser
-dx build --package docs-registry-fixture --bin fixture-preview --features web --platform web --release
-dx build --package docs-registry-fixture --bin custom-home-preview --features web --platform web --release
-npm test --prefix tests/browser
+just            # list the recipes
+just ci         # run every CI check
+just test       # or any single one: fmt, clippy, test, package, doc, audit, deny
 ```
+
+`just test` runs the workspace, which exercises the facade with `syntax-highlighting` because the fixture enables it, and then the facade alone, which covers the default, feature-off path.
+
+The browser acceptance test builds the fixture Registries with `dx`, then drives them in the Playwright container that `tests/browser/package-lock.json` pins, so Docker (or Podman) has to be running:
+
+```shell
+just browser-build
+just test-browser
+```
+
+### Releasing
+
+Releases are cut from `main` by dispatching the [Release](.github/workflows/release.yaml) workflow, with an exact version or a patch, minor, or major bump: it bumps the shared workspace version with [`cargo-release`](https://github.com/crate-ci/cargo-release), pushes the release commit, publishes the crates to crates.io through trusted publishing, and creates the `v{version}` tag with its GitHub release.
 
 ## License
 
