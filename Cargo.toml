@@ -10,7 +10,7 @@ version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/sagikazarmark/dioxus-registry-docs"
+repository = "https://github.com/sagikazarmark/dioxus-registry-preview"
 keywords = ["dioxus", "components", "documentation", "registry"]
 categories = ["development-tools", "web-programming"]
 
